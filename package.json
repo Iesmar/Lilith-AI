@@ -14,11 +14,29 @@
   "contributes": {
     "commands": [
       {
-        "command": "lilith-ai.askAI",
+        "command": "lilith-ai.ask",
         "title": "Ask Lilith-AI"
+      },
+      {
+        "command": "lilith-ai.continue",
+        "title": "Continue Chat with Lilith AI"
+      },
+      {
+        "command": "lilith-ai.reset",
+        "title": "Reset Lilith Chat"
       }
-    ]
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "lilith-ai.ask",
+          "when": "editorHasSelection",
+        "group": "navigation"
+        }
+      ]
+    }
   },
+  
   "scripts": {
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",

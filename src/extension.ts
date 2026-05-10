@@ -7,6 +7,9 @@ import * as path from 'path';
 
 const { marked } = require("marked");
 
+let currentSessionId = Date.now().toString();
+let conversationHistory = "";
+
 export function activate(context: vscode.ExtensionContext) {
 
 	function getWebviewContent(panel: vscode.WebviewPanel, text: string) {
@@ -27,9 +30,14 @@ export function activate(context: vscode.ExtensionContext) {
 	const output = vscode.window.createOutputChannel("Lilith-AI");
 
 	// Register the main Lilith-AI command
-	const disposable = vscode.commands.registerCommand('lilith-ai.askAI', async () => {
-
+	const disposable = vscode.commands.registerCommand('lilith-ai.ask', async () => {
+		
+		// get from the editor
 		const editor = vscode.window.activeTextEditor;
+		// get from selection
+		const isFromContextMenu = !!editor?.selection && !editor.selection.isEmpty;
+		// temporary log the right click - we will build here when things get send to python.
+		console.log("Source:", isFromContextMenu ? "context_menu" : "command_palette");
 
 		if (!editor) {
 			vscode.window.showInformationMessage("No active editor");
@@ -43,6 +51,7 @@ export function activate(context: vscode.ExtensionContext) {
 		// Debug safety check (temporary)
 		console.log("Selected text length:", selectedText.length);
 		
+		// give a quick reminder that nothing is selected
 		if (!selectedText || selectedText.trim().length === 0) {
             vscode.window.showInformationMessage("No code selected (or selection is empty)");
         }
@@ -77,9 +86,16 @@ export function activate(context: vscode.ExtensionContext) {
 			vscode.window.showErrorMessage("No workspace folder opened. Open your project folder first!");
 			return;
 		}
-		const routerPath = `${workspacePath}\\router.py`;
 
-		const pythonProcess = spawn("python", [routerPath, finalPrompt]);
+		const routerPath = `${workspacePath}\\router.py`;
+		
+		// history and new prompt are combined into full prompt
+		const fullPrompt = conversationHistory
+			? `${conversationHistory}\n\nUser: ${finalPrompt}\nLilith:`
+			: `User: ${finalPrompt}\nLilith:`;
+
+		// promt is send to router.py and from there the correct AI model is selected.
+		const pythonProcess = spawn("python", [routerPath, fullPrompt]);
 
 		let outputData = "";
 		let errorData = "";
@@ -110,15 +126,84 @@ export function activate(context: vscode.ExtensionContext) {
 			const renderedOutput = marked.parse(outputData);
 			console.log("MARKED OUTPUT:", renderedOutput); 
 			panel.webview.html = getWebviewContent(panel, renderedOutput);
+
+			// append output and finalPrompt to conversation history.
+			conversationHistory += `\nUser: ${finalPrompt}\nLilith: ${outputData}`;
+			console.log("UPDATED HISTORY:", conversationHistory);
+
 		});
 		
 		
 			
 
 	});
+	///
+	///CONTINUE CONVERSATION
+	///
+	const continueDisposable = vscode.commands.registerCommand('lilith-ai.continue', async () => {
+
+		const editor = vscode.window.activeTextEditor;
+
+		const prompt = conversationHistory
+			? `${conversationHistory}\n\nUser: Continue.\nLilith:`
+			: "User: Continue.\nLilith:";
+
+		const panel = vscode.window.createWebviewPanel(
+			'lilithAI',
+			'Lilith-AI',
+			vscode.ViewColumn.One,
+			{ enableScripts: true }
+		);
+
+		const workspacePath = vscode.workspace.workspaceFolders?.[0].uri.fsPath;
+
+		if (!workspacePath) {
+			vscode.window.showErrorMessage("No workspace folder opened.");
+			return;
+		}
+
+		const routerPath = `${workspacePath}\\router.py`;
+
+		const pythonProcess = spawn("python", [routerPath, prompt]);
+
+		let outputData = "";
+		let errorData = "";
+
+		pythonProcess.stdout.on("data", (data) => {
+			outputData += data.toString();
+		});
+
+		pythonProcess.stderr.on("data", (data) => {
+			errorData += data.toString();
+		});
+
+		pythonProcess.on("close", () => {
+			if (errorData) {
+				panel.webview.html = getWebviewContent(panel, errorData);
+				return;
+			}
+
+			const renderedOutput = marked.parse(outputData);
+			panel.webview.html = getWebviewContent(panel, renderedOutput);
+		});
+	});
+
+	// Reset Conversation History
+	const resetDisposable = vscode.commands.registerCommand('lilith-ai.reset', () => {
+		
+		conversationHistory = "";
+		currentSessionId = Date.now().toString();
+
+		vscode.window.showInformationMessage("Lilith chat reset");
+		
+	});
 
 	// Activate command
-	context.subscriptions.push(disposable);
+	context.subscriptions.push(
+		disposable,
+		continueDisposable,
+		resetDisposable
+	);
 }
 
 export function deactivate() {}
