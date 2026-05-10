@@ -14,22 +14,13 @@ export function activate(context: vscode.ExtensionContext) {
 	const cssPath = path.join(context.extensionPath, 'ui', 'webview.css');
 
 	let html = fs.readFileSync(htmlPath, 'utf8');
-	let css = fs.readFileSync(cssPath, 'utf8');
+	const css = fs.readFileSync(cssPath, 'utf8');
 
-	// inject CSS
-	html = html.replace(
-		'<link rel="stylesheet" href="webview.css">',
-		`<style>${css}</style>`
-	);
-
-	// inject output
-	html = html.replace(
-		'id="output"></div>',
-		`id="output">${text}</div>`
-	);
+	html = html.replace('{{STYLE}}', css);
+	html = html.replace('{{OUTPUT}}', text);
 
 	return html;
-}
+	}
 
 	// Create an output channel for logging
 	const output = vscode.window.createOutputChannel("Lilith-AI");
