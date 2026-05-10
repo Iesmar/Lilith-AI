@@ -1,10 +1,11 @@
 import * as vscode from 'vscode';
 import { spawn } from 'child_process';
-import { marked } from 'marked';
+
 
 import * as fs from 'fs';
 import * as path from 'path';
 
+const { marked } = require("marked");
 
 export function activate(context: vscode.ExtensionContext) {
 
@@ -56,8 +57,12 @@ export function activate(context: vscode.ExtensionContext) {
 		}
 
 		// Combine selection and prompt
-		const finalPrompt = selectedText
-			? `${prompt}\n\n::::::::::::::\nCODE Selected:\n${selectedText}\n::::::::::::::`
+		const cleanSelection = selectedText
+			? selectedText.replace(/^\r?\n/, "").trimEnd() // remove leading whitespace and newlines
+			: "";
+
+		const finalPrompt = cleanSelection
+			? `${prompt}\n\n \`\`\`Selected CODE:\n${cleanSelection} \`\`\` \n`
 			: prompt;
 		
 		// create out put panel.
@@ -81,15 +86,21 @@ export function activate(context: vscode.ExtensionContext) {
 		let outputData = "";
 		let errorData = "";
 
-		//append -output- messages to errorData
+		// Normal AI output
 		pythonProcess.stdout.on("data", (data) => {
-			errorData += data.toString();
-		});
-		//append -error- messages to errorData
-		pythonProcess.stderr.on("data", (data) => {
-		errorData += data.toString();
+			outputData += data.toString();
 		});
 
+		// Append -error- messages to errorData
+		pythonProcess.stderr.on("data", (data) => {
+			errorData += data.toString();
+		});
+
+		// Send prompt safely
+		pythonProcess.stdin.write(finalPrompt);
+		pythonProcess.stdin.end();
+
+		
 		pythonProcess.on("close", () => {
 			// if there are errors or output messages print to webview.
 			if (errorData) {
@@ -97,9 +108,12 @@ export function activate(context: vscode.ExtensionContext) {
 				return;
 			}
 			//convert AI response markdown into html,
-			const htmlOutput = marked.parse(outputData); 
-			panel.webview.html = getWebviewContent(panel, htmlOutput);
+			console.log("UNMARKED OUTPUT:", outputData);
+			const renderedOutput = marked.parse(outputData);
+			console.log("MARKED OUTPUT:", renderedOutput); 
+			panel.webview.html = getWebviewContent(panel, renderedOutput);
 		});
+		
 		
 			
 
