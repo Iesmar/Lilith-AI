@@ -2,7 +2,7 @@
   "name": "lilith-ai",
   "displayName": "Lilith AI",
   "description": "Multi-Agent coding tutor and helper.",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "engines": {
     "vscode": "^1.118.0"
   },

@@ -20,12 +20,16 @@ body {
 
 .response {
 	background: #252526;
-	padding: 16px;
+	padding: 14px 16px;
 	border-radius: 10px;
 	line-height: 1.6;
-	font-size: 14px;
-    white-space: pre-wrap;
+	font-size: 16px;
+    max-width: 900px;
+    margin: 0 auto;
 	word-wrap: break-word;
+    display: flex;
+	flex-direction: column;
+	gap: 0.2em;
 }
 
 .response h1,
@@ -36,14 +40,19 @@ body {
 }
 
 .response p {
-	margin-bottom: 1em;
+	margin: 0;
+	line-height: 1.35;
+}
+
+.response p + p {
+	margin-top: 0.35em;
 }
 
 .response code {
-	background: #1a1a1a;
-	padding: 2px 6px;
+	background: #1e1e1e;
+	padding: 2px 5px;
 	border-radius: 4px;
-	font-family: Consolas, monospace;
+	font-size: 0.9em;
 }
 
 .response pre {
@@ -51,6 +60,8 @@ body {
 	padding: 12px;
 	border-radius: 8px;
 	overflow-x: auto;
+    margin: 0.6em 0;
+	border: 1px solid #333;
 }
 
 .response pre code {
