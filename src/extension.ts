@@ -31,6 +31,61 @@ export function activate(context: vscode.ExtensionContext) {
 	return html;
 	}
 
+	async function runLilithPrompt(panel: vscode.WebviewPanel, routerPath: string,prompt: string,
+		onDone?: (output: string) => void){
+
+		// Wraps Python execution in a Promise so we can "await" it cleanly
+		return new Promise<void>((resolve) => {
+
+			// Starts the Python process and passes prompt as CLI argument
+			const pythonProcess = spawn("python", [routerPath, prompt]);
+
+			// Collects standard output from Python (AI response)
+			let outputData = "";
+
+			// Collects error output from Python (crashes, tracebacks, etc.)
+			let errorData = "";
+
+			// Fired whenever Python prints normal output
+			pythonProcess.stdout.on("data", (data) => {
+				outputData += data.toString();
+			});
+
+			// Fired whenever Python prints errors
+			pythonProcess.stderr.on("data", (data) => {
+				errorData += data.toString();
+			});
+
+			// Runs when Python process finishes
+			pythonProcess.on("close", () => {
+
+				// If Python produced errors, show them directly in the webview
+				if (errorData) {
+					panel.webview.html = getWebviewContent(panel, errorData);
+					resolve();
+					return;
+				}
+
+				// Convert raw markdown response into HTML
+				const renderedOutput = marked.parse(outputData);
+
+				// Convert into chat UI format (user + AI block + timestamp etc.)
+				const formattedOutput = formatChatMessage(prompt, renderedOutput);
+
+				// Render final HTML inside webview
+				panel.webview.html = getWebviewContent(panel, formattedOutput);
+
+				// Optional callback: lets caller update conversation history
+				if (onDone) {
+					onDone(outputData);
+				}
+
+				// Signal that async execution is finished
+				resolve();
+			});
+		});
+	}
+
 	// Create an output channel for logging
 	const output = vscode.window.createOutputChannel("Lilith-AI");
 
@@ -74,7 +129,7 @@ export function activate(context: vscode.ExtensionContext) {
             : "";
 
         const finalPrompt = cleanSelection
-		? `${prompt}\n\n\`\`\`\n\nSelected CODE:\n\`\`\`\n\n${cleanSelection}\n\n\n` //THIS SHOULD NOT WORK BUT IT DOES!!!! there should be \`\`\` after cleanSelection but for some reason the select function in VS Code messes with this.
+		? `${prompt}\n\`\`\`\nSelected CODE:\n\`\`\`\n\`\`\`\n${cleanSelection}\n\`\`\`\n`
 		: prompt;
 		
 		// create out put panel.
@@ -100,48 +155,9 @@ export function activate(context: vscode.ExtensionContext) {
 			: `User: ${finalPrompt}\nLilith:`;
 
 		// promt is send to router.py and from there the correct AI model is selected.
-		const pythonProcess = spawn("python", [routerPath, fullPrompt]);
-
-		let outputData = "";
-		let errorData = "";
-
-		// Normal AI output
-		pythonProcess.stdout.on("data", (data) => {
-			outputData += data.toString();
+		await runLilithPrompt(panel, routerPath, fullPrompt, (output) => {
+			conversationHistory += `\nUser: ${finalPrompt}\nLilith: ${output}`;
 		});
-
-		// Append -error- messages to errorData
-		pythonProcess.stderr.on("data", (data) => {
-			errorData += data.toString();
-		});
-
-		// Send prompt safely
-		pythonProcess.stdin.write(finalPrompt);
-		pythonProcess.stdin.end();
-
-		
-		pythonProcess.on("close", () => {
-			// if there are errors or output messages print to webview.
-			if (errorData) {
-				panel.webview.html = getWebviewContent(panel, errorData);
-				return;
-			}
-			//convert AI response markdown into html,
-			console.log("UNMARKED OUTPUT:", outputData);
-			const renderedOutput = marked.parse(outputData);
-			console.log("MARKED OUTPUT:", renderedOutput); 
-			const formattedOutput = formatChatMessage(prompt, renderedOutput);
-			panel.webview.html = getWebviewContent(panel, formattedOutput);
-
-			// append output and finalPrompt to conversation history.
-			conversationHistory += `\nUser: ${finalPrompt}\nLilith: ${outputData}`;
-			console.log("UPDATED HISTORY:", conversationHistory);
-
-		});
-		
-		
-			
-
 	});
 	///
 	///CONTINUE CONVERSATION
