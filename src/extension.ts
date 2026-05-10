@@ -1,6 +1,7 @@
+import { formatChatMessage } from './chatFormatter';
+
 import * as vscode from 'vscode';
 import { spawn } from 'child_process';
-
 
 import * as fs from 'fs';
 import * as path from 'path';
@@ -9,6 +10,10 @@ const { marked } = require("marked");
 
 let currentSessionId = Date.now().toString();
 let conversationHistory = "";
+
+function getTimestamp(): string {
+	return new Date().toLocaleTimeString();
+}
 
 export function activate(context: vscode.ExtensionContext) {
 
@@ -125,7 +130,8 @@ export function activate(context: vscode.ExtensionContext) {
 			console.log("UNMARKED OUTPUT:", outputData);
 			const renderedOutput = marked.parse(outputData);
 			console.log("MARKED OUTPUT:", renderedOutput); 
-			panel.webview.html = getWebviewContent(panel, renderedOutput);
+			const formattedOutput = formatChatMessage(prompt, renderedOutput);
+			panel.webview.html = getWebviewContent(panel, formattedOutput);
 
 			// append output and finalPrompt to conversation history.
 			conversationHistory += `\nUser: ${finalPrompt}\nLilith: ${outputData}`;
@@ -184,7 +190,8 @@ export function activate(context: vscode.ExtensionContext) {
 			}
 
 			const renderedOutput = marked.parse(outputData);
-			panel.webview.html = getWebviewContent(panel, renderedOutput);
+			const formattedOutput = formatChatMessage(prompt, renderedOutput);
+			panel.webview.html = getWebviewContent(panel, formattedOutput);
 		});
 	});
 

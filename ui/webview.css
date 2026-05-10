@@ -68,3 +68,24 @@ body {
 	background: none;
 	padding: 0;
 }
+
+
+.chat-entry {
+    margin-bottom: 24px;
+    padding: 12px;
+    border-bottom: 1px solid #444;
+}
+
+.timestamp {
+    font-size: 0.8rem;
+    opacity: 0.7;
+    margin-bottom: 6px;
+}
+
+.user-message {
+    margin-bottom: 8px;
+}
+
+.ai-message {
+    line-height: 1.5;
+}
