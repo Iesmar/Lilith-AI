@@ -44,26 +44,24 @@ export function activate(context: vscode.ExtensionContext) {
 		console.log("Selected text length:", selectedText.length);
 		
 		if (!selectedText || selectedText.trim().length === 0) {
-		vscode.window.showInformationMessage("No code selected (or selection is empty)");
-		}
+            vscode.window.showInformationMessage("No code selected (or selection is empty)");
+        }
 
-		// Run Lilith-AI with an additional prompt
-		const prompt = await vscode.window.showInputBox({
-			placeHolder: 'Ask Lilith-AI'
-		});
+        const prompt = await vscode.window.showInputBox({
+            placeHolder: 'Ask Lilith-AI'
+        });
 
-		if (!prompt) {
-			return;
-		}
+        if (!prompt) {
+            return;
+        }
 
-		// Combine selection and prompt
-		const cleanSelection = selectedText
-			? selectedText.replace(/^\r?\n/, "").trimEnd() // remove leading whitespace and newlines
-			: "";
+        const cleanSelection = selectedText
+            ? selectedText.replace(/^\r?\n/, "").trimEnd()
+            : "";
 
-		const finalPrompt = cleanSelection
-			? `${prompt}\n\n \`\`\`Selected CODE:\n${cleanSelection} \`\`\` \n`
-			: prompt;
+        const finalPrompt = cleanSelection
+		? `${prompt}\n\n\`\`\`\n\nSelected CODE:\n\`\`\`\n\n${cleanSelection}\n\n\n` //THIS SHOULD NOT WORK BUT IT DOES!!!! there should be \`\`\` after cleanSelection but for some reason the select function in VS Code messes with this.
+		: prompt;
 		
 		// create out put panel.
 		const panel = vscode.window.createWebviewPanel(
