@@ -31,14 +31,17 @@ export function activate(context: vscode.ExtensionContext) {
 	return html;
 	}
 
-	async function runLilithPrompt(panel: vscode.WebviewPanel, routerPath: string,prompt: string,
+	async function runLilithPrompt(
+		panel: vscode.WebviewPanel,
+		routerPath: string,
+		promptFullHistory: string, // everything included, conversation history
 		onDone?: (output: string) => void){
 
 		// Wraps Python execution in a Promise so we can "await" it cleanly
 		return new Promise<void>((resolve) => {
 
 			// Starts the Python process and passes prompt as CLI argument
-			const pythonProcess = spawn("python", [routerPath, prompt]);
+			const pythonProcess = spawn("python", [routerPath, promptFullHistory]);
 
 			// Collects standard output from Python (AI response)
 			let outputData = "";
@@ -47,12 +50,12 @@ export function activate(context: vscode.ExtensionContext) {
 			let errorData = "";
 
 			// Fired whenever Python prints normal output
-			pythonProcess.stdout.on("data", (data) => {
+			pythonProcess.stdout.on("data", (data: { toString: () => string; }) => {
 				outputData += data.toString();
 			});
 
 			// Fired whenever Python prints errors
-			pythonProcess.stderr.on("data", (data) => {
+			pythonProcess.stderr.on("data", (data: { toString: () => string; }) => {
 				errorData += data.toString();
 			});
 
@@ -70,7 +73,7 @@ export function activate(context: vscode.ExtensionContext) {
 				const renderedOutput = marked.parse(outputData);
 
 				// Convert into chat UI format (user + AI block + timestamp etc.)
-				const formattedOutput = formatChatMessage(prompt, renderedOutput);
+				const formattedOutput = formatChatMessage(promptFullHistory, renderedOutput);
 
 				// Render final HTML inside webview
 				panel.webview.html = getWebviewContent(panel, formattedOutput);
@@ -166,10 +169,6 @@ export function activate(context: vscode.ExtensionContext) {
 
 		const editor = vscode.window.activeTextEditor;
 
-		const prompt = conversationHistory
-			? `${conversationHistory}\n\nUser: Continue.\nLilith:`
-			: "User: Continue.\nLilith:";
-
 		const panel = vscode.window.createWebviewPanel(
 			'lilithAI',
 			'Lilith-AI',
@@ -186,28 +185,12 @@ export function activate(context: vscode.ExtensionContext) {
 
 		const routerPath = `${workspacePath}\\router.py`;
 
-		const pythonProcess = spawn("python", [routerPath, prompt]);
+		const fullPrompt = conversationHistory
+			? `${conversationHistory}\n\nUser: Continue.\nLilith:`
+			: "User: Continue.\nLilith:";
 
-		let outputData = "";
-		let errorData = "";
-
-		pythonProcess.stdout.on("data", (data) => {
-			outputData += data.toString();
-		});
-
-		pythonProcess.stderr.on("data", (data) => {
-			errorData += data.toString();
-		});
-
-		pythonProcess.on("close", () => {
-			if (errorData) {
-				panel.webview.html = getWebviewContent(panel, errorData);
-				return;
-			}
-
-			const renderedOutput = marked.parse(outputData);
-			const formattedOutput = formatChatMessage(prompt, renderedOutput);
-			panel.webview.html = getWebviewContent(panel, formattedOutput);
+		await runLilithPrompt(panel, routerPath, fullPrompt, (output) => {
+			conversationHistory += `\nUser: Continue.\nLilith: ${output}`;
 		});
 	});
 

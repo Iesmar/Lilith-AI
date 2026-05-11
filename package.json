@@ -31,12 +31,11 @@
         {
           "command": "lilith-ai.ask",
           "when": "editorHasSelection",
-        "group": "navigation"
+          "group": "navigation"
         }
       ]
     }
   },
-  
   "scripts": {
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
@@ -48,7 +47,7 @@
   "devDependencies": {
     "@types/marked": "^5.0.2",
     "@types/mocha": "^10.0.10",
-    "@types/node": "22.x",
+    "@types/node": "^22.19.18",
     "@types/vscode": "^1.118.0",
     "@vscode/test-cli": "^0.0.12",
     "@vscode/test-electron": "^2.5.2",
