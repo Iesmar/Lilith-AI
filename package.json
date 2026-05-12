@@ -42,7 +42,9 @@
     "watch": "tsc -watch -p ./",
     "pretest": "npm run compile && npm run lint",
     "lint": "eslint src",
-    "test": "vscode-test"
+    "test": "vscode-test",
+    "test:unit": "vitest",
+    "test:watch": "vitest --watch"
   },
   "devDependencies": {
     "@types/marked": "^5.0.2",
@@ -53,7 +55,8 @@
     "@vscode/test-electron": "^2.5.2",
     "eslint": "^9.39.3",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.56.1"
+    "typescript-eslint": "^8.56.1",
+    "vitest": "^4.1.5"
   },
   "dependencies": {
     "marked": "^4.3.0"
