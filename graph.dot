@@ -1,0 +1,86 @@
+﻿strict digraph "dependency-cruiser output"{
+    rankdir="LR" splines="true" overlap="false" nodesep="0.16" ranksep="0.18" fontname="Helvetica-bold" fontsize="9" style="rounded,bold,filled" fillcolor="#ffffff" compound="true"
+    node [shape="box" style="rounded, filled" height="0.2" color="black" fillcolor="#ffffcc" fontcolor="black" fontname="Helvetica" fontsize="9"]
+    edge [arrowhead="normal" arrowsize="0.6" penwidth="2.0" color="#00000033" fontname="Helvetica" fontsize="9"]
+
+    "assert" [label=<assert> tooltip="assert" URL="https://nodejs.org/api/assert.html" color="grey" fontcolor="grey"]
+    "child_process" [label=<child_process> tooltip="child_process" URL="https://nodejs.org/api/child_process.html" color="grey" fontcolor="grey"]
+    "fs" [label=<fs> tooltip="fs" URL="https://nodejs.org/api/fs.html" color="grey" fontcolor="grey"]
+    subgraph "cluster_node_modules" {label="node_modules" subgraph "cluster_node_modules/@types" {label="@types" subgraph "cluster_node_modules/@types/vscode" {label="vscode" "node_modules/@types/vscode/index.d.ts" [label=<index.d.ts> tooltip="index.d.ts" URL="node_modules/@types/vscode/index.d.ts" fillcolor="#c40b0a1a" fontcolor="#c40b0a"] } } }
+    subgraph "cluster_node_modules" {label="node_modules" subgraph "cluster_node_modules/marked" {label="marked" subgraph "cluster_node_modules/marked/lib" {label="lib" "node_modules/marked/lib/marked.cjs" [label=<marked.cjs> tooltip="marked.cjs" URL="node_modules/marked/lib/marked.cjs" fillcolor="#c40b0a1a" fontcolor="#c40b0a"] } } }
+    subgraph "cluster_node_modules" {label="node_modules" subgraph "cluster_node_modules/std-env" {label="std-env" subgraph "cluster_node_modules/std-env/dist" {label="dist" "node_modules/std-env/dist/index.mjs" [label=<index.mjs> tooltip="index.mjs" URL="node_modules/std-env/dist/index.mjs" fillcolor="#c40b0a1a" fontcolor="#c40b0a"] } } }
+    subgraph "cluster_node_modules" {label="node_modules" subgraph "cluster_node_modules/vitest" {label="vitest" "node_modules/vitest/config.d.ts" [label=<config.d.ts> tooltip="config.d.ts" URL="node_modules/vitest/config.d.ts" fillcolor="#c40b0a1a" fontcolor="#c40b0a"] } }
+    "node_modules/vitest/config.d.ts" -> "node_modules/vitest/dist/config.js" [arrowhead="inv"]
+    subgraph "cluster_node_modules" {label="node_modules" subgraph "cluster_node_modules/vitest" {label="vitest" subgraph "cluster_node_modules/vitest/dist" {label="dist" subgraph "cluster_node_modules/vitest/dist/chunks" {label="chunks" "node_modules/vitest/dist/chunks/constants.CPYnjOGj.js" [label=<constants.CPYnjOGj.js> tooltip="constants.CPYnjOGj.js" URL="node_modules/vitest/dist/chunks/constants.CPYnjOGj.js" fillcolor="#c40b0a1a" fontcolor="#c40b0a"] } } } }
+    subgraph "cluster_node_modules" {label="node_modules" subgraph "cluster_node_modules/vitest" {label="vitest" subgraph "cluster_node_modules/vitest/dist" {label="dist" subgraph "cluster_node_modules/vitest/dist/chunks" {label="chunks" "node_modules/vitest/dist/chunks/defaults.9aQKnqFk.js" [label=<defaults.9aQKnqFk.js> tooltip="defaults.9aQKnqFk.js" URL="node_modules/vitest/dist/chunks/defaults.9aQKnqFk.js" fillcolor="#c40b0a1a" fontcolor="#c40b0a"] } } } }
+    "node_modules/vitest/dist/chunks/defaults.9aQKnqFk.js" -> "node_modules/vitest/dist/chunks/env.D4Lgay0q.js"
+    "node_modules/vitest/dist/chunks/defaults.9aQKnqFk.js" -> "os" [style="dashed" penwidth="1.0"]
+    "node_modules/vitest/dist/chunks/defaults.9aQKnqFk.js" -> "node_modules/std-env/dist/index.mjs" [penwidth="1.0"]
+    subgraph "cluster_node_modules" {label="node_modules" subgraph "cluster_node_modules/vitest" {label="vitest" subgraph "cluster_node_modules/vitest/dist" {label="dist" subgraph "cluster_node_modules/vitest/dist/chunks" {label="chunks" "node_modules/vitest/dist/chunks/env.D4Lgay0q.js" [label=<env.D4Lgay0q.js> tooltip="env.D4Lgay0q.js" URL="node_modules/vitest/dist/chunks/env.D4Lgay0q.js" fillcolor="#c40b0a1a" fontcolor="#c40b0a"] } } } }
+    "node_modules/vitest/dist/chunks/env.D4Lgay0q.js" -> "node_modules/std-env/dist/index.mjs" [penwidth="1.0"]
+    subgraph "cluster_node_modules" {label="node_modules" subgraph "cluster_node_modules/vitest" {label="vitest" subgraph "cluster_node_modules/vitest/dist" {label="dist" "node_modules/vitest/dist/config.js" [label=<config.js> tooltip="config.js" URL="node_modules/vitest/dist/config.js" fillcolor="#c40b0a1a" fontcolor="#c40b0a"] } } }
+    "node_modules/vitest/dist/config.js" -> "node_modules/vitest/dist/chunks/constants.CPYnjOGj.js" [arrowhead="inv"]
+    "node_modules/vitest/dist/config.js" -> "node_modules/vitest/dist/chunks/defaults.9aQKnqFk.js" [arrowhead="inv"]
+    "node_modules/vitest/dist/config.js" -> "node_modules/vitest/dist/chunks/env.D4Lgay0q.js"
+    "node_modules/vitest/dist/config.js" -> "os" [style="dashed" penwidth="1.0"]
+    "node_modules/vitest/dist/config.js" -> "node_modules/std-env/dist/index.mjs" [penwidth="1.0"]
+    "node_modules/vitest/dist/config.js" -> "vite"
+    "os" [label=<os> tooltip="os" URL="https://nodejs.org/api/os.html" color="grey" fontcolor="grey"]
+    "path" [label=<path> tooltip="path" URL="https://nodejs.org/api/path.html" color="grey" fontcolor="grey"]
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/commands" {label="commands" "src/commands/askCommand.ts" [label=<askCommand.ts> tooltip="askCommand.ts" URL="src/commands/askCommand.ts" fillcolor="#ddfeff"] } }
+    "src/commands/askCommand.ts" -> "src/services/inputService.ts"
+    "src/commands/askCommand.ts" -> "node_modules/@types/vscode/index.d.ts" [penwidth="1.0"]
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/commands" {label="commands" "src/commands/continueCommand.ts" [label=<continueCommand.ts> tooltip="continueCommand.ts" URL="src/commands/continueCommand.ts" fillcolor="#ddfeff"] } }
+    "src/commands/continueCommand.ts" -> "src/services/inputService.ts"
+    "src/commands/continueCommand.ts" -> "node_modules/@types/vscode/index.d.ts" [penwidth="1.0"]
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/commands" {label="commands" "src/commands/resetCommand.ts" [label=<resetCommand.ts> tooltip="resetCommand.ts" URL="src/commands/resetCommand.ts" fillcolor="#ddfeff"] } }
+    "src/commands/resetCommand.ts" -> "src/services/sessionManager.ts"
+    "src/commands/resetCommand.ts" -> "node_modules/@types/vscode/index.d.ts" [penwidth="1.0"]
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/contracts" {label="contracts" "src/contracts/contracts.ts" [label=<contracts.ts> tooltip="contracts.ts" URL="src/contracts/contracts.ts" fillcolor="#ccffcc"] } }
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/controllers" {label="controllers" "src/controllers/lilithController.ts" [label=<lilithController.ts> tooltip="lilithController.ts" URL="src/controllers/lilithController.ts" fillcolor="#ddfeff"] } }
+    "src/controllers/lilithController.ts" -> "src/orchestrator/processUserRequest.ts"
+    "src/controllers/lilithController.ts" -> "src/services/sessionManager.ts"
+    "src/controllers/lilithController.ts" -> "src/ui/uiRenderer.ts"
+    "src/controllers/lilithController.ts" -> "src/ui/webviewRenderer.ts"
+    subgraph "cluster_src" {label="src" "src/extension.ts" [label=<extension.ts> tooltip="extension.ts" URL="src/extension.ts" fillcolor="#ddfeff"] }
+    "src/extension.ts" -> "src/commands/askCommand.ts"
+    "src/extension.ts" -> "src/commands/continueCommand.ts"
+    "src/extension.ts" -> "src/commands/resetCommand.ts"
+    "src/extension.ts" -> "src/controllers/lilithController.ts"
+    "src/extension.ts" -> "node_modules/@types/vscode/index.d.ts" [penwidth="1.0"]
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/orchestrator" {label="orchestrator" "src/orchestrator/processUserRequest.ts" [label=<processUserRequest.ts> tooltip="processUserRequest.ts" URL="src/orchestrator/processUserRequest.ts" fillcolor="#ddfeff"] } }
+    "src/orchestrator/processUserRequest.ts" -> "src/services/lilithExecutor.ts"
+    "src/orchestrator/processUserRequest.ts" -> "src/services/promptBuilder.ts"
+    "src/orchestrator/processUserRequest.ts" -> "src/services/sessionManager.ts"
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/services" {label="services" "src/services/_OLD_promptManager.ts" [label=<_OLD_promptManager.ts> tooltip="_OLD_promptManager.ts" URL="src/services/_OLD_promptManager.ts" fillcolor="#ccffcc"] } }
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/services" {label="services" "src/services/configService.ts" [label=<configService.ts> tooltip="configService.ts" URL="src/services/configService.ts" fillcolor="#ddfeff"] } }
+    "src/services/configService.ts" -> "path" [style="dashed" penwidth="1.0"]
+    "src/services/configService.ts" -> "node_modules/@types/vscode/index.d.ts" [penwidth="1.0"]
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/services" {label="services" "src/services/formatter.ts" [label=<formatter.ts> tooltip="formatter.ts" URL="src/services/formatter.ts" fillcolor="#ddfeff"] } }
+    "src/services/formatter.ts" -> "src/ui/chatFormatter.ts"
+    "src/services/formatter.ts" -> "node_modules/marked/lib/marked.cjs" [penwidth="1.0"]
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/services" {label="services" "src/services/inputService.ts" [label=<inputService.ts> tooltip="inputService.ts" URL="src/services/inputService.ts" fillcolor="#ddfeff"] } }
+    "src/services/inputService.ts" -> "node_modules/@types/vscode/index.d.ts" [penwidth="1.0"]
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/services" {label="services" "src/services/lilithExecutor.ts" [label=<lilithExecutor.ts> tooltip="lilithExecutor.ts" URL="src/services/lilithExecutor.ts" fillcolor="#ddfeff"] } }
+    "src/services/lilithExecutor.ts" -> "src/services/configService.ts"
+    "src/services/lilithExecutor.ts" -> "src/services/pythonRunner.ts"
+    "src/services/lilithExecutor.ts" -> "node_modules/@types/vscode/index.d.ts" [penwidth="1.0"]
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/services" {label="services" "src/services/promptBuilder.ts" [label=<promptBuilder.ts> tooltip="promptBuilder.ts" URL="src/services/promptBuilder.ts" fillcolor="#ddfeff"] } }
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/services" {label="services" "src/services/pythonRunner.ts" [label=<pythonRunner.ts> tooltip="pythonRunner.ts" URL="src/services/pythonRunner.ts" fillcolor="#ddfeff"] } }
+    "src/services/pythonRunner.ts" -> "src/services/configService.ts"
+    "src/services/pythonRunner.ts" -> "child_process" [style="dashed" penwidth="1.0"]
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/services" {label="services" "src/services/sessionManager.ts" [label=<sessionManager.ts> tooltip="sessionManager.ts" URL="src/services/sessionManager.ts" fillcolor="#ddfeff"] } }
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/tests" {label="tests" "src/tests/extension.test.ts" [label=<extension.test.ts> tooltip="extension.test.ts" URL="src/tests/extension.test.ts" fillcolor="#ddfeff"] } }
+    "src/tests/extension.test.ts" -> "assert" [style="dashed" penwidth="1.0"]
+    "src/tests/extension.test.ts" -> "node_modules/@types/vscode/index.d.ts" [penwidth="1.0"]
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/types" {label="types" "src/types/types.ts" [label=<types.ts> tooltip="types.ts" URL="src/types/types.ts" fillcolor="#ccffcc"] } }
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/ui" {label="ui" "src/ui/chatFormatter.ts" [label=<chatFormatter.ts> tooltip="chatFormatter.ts" URL="src/ui/chatFormatter.ts" fillcolor="#ddfeff"] } }
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/ui" {label="ui" "src/ui/uiRenderer.ts" [label=<uiRenderer.ts> tooltip="uiRenderer.ts" URL="src/ui/uiRenderer.ts" fillcolor="#ddfeff"] } }
+    subgraph "cluster_src" {label="src" subgraph "cluster_src/ui" {label="ui" "src/ui/webviewRenderer.ts" [label=<webviewRenderer.ts> tooltip="webviewRenderer.ts" URL="src/ui/webviewRenderer.ts" fillcolor="#ddfeff"] } }
+    "src/ui/webviewRenderer.ts" -> "fs" [style="dashed" penwidth="1.0"]
+    "src/ui/webviewRenderer.ts" -> "path" [style="dashed" penwidth="1.0"]
+    "src/ui/webviewRenderer.ts" -> "node_modules/@types/vscode/index.d.ts" [penwidth="1.0"]
+    subgraph "cluster_src" {label="src" "src/vitest.config.ts" [label=<vitest.config.ts> tooltip="vitest.config.ts" URL="src/vitest.config.ts" fillcolor="#ddfeff"] }
+    "src/vitest.config.ts" -> "node_modules/vitest/config.d.ts" [penwidth="1.0"]
+    "vite" [label=<vite> tooltip="vite" ]
+}
