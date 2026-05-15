@@ -1,0 +1,14 @@
+{
+  "config": {
+    "agents": {
+      "planner": "x",
+      "coder": "y",
+      "reviewer": "z"
+    }
+  },
+  "userRequest": {
+    "prompt": "test",
+    "command": "ask"
+  },
+  "history": []
+}

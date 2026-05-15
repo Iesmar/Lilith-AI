@@ -44,3 +44,22 @@ export type SessionManager = {
 export type UIRenderer = (
 	input: Message
 ) => string;
+
+// .json configure for CLI import
+export interface JasonConfig {
+  projectName: string;
+  defaultModel: string;
+  fallbackModel: string;
+  temperature: number;
+  maxTokens: number;
+  systemPrompt: string;
+  agents: {
+    planner: string;
+    coder: string;
+    reviewer: string;
+  };
+  ui: {
+    markdown: boolean;
+    showThinking: boolean;
+  };
+}

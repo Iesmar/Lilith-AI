@@ -1,0 +1,14 @@
+{
+  "config": {
+    "agents": {
+      "planner": "x",
+      "coder": "y",
+      "reviewer": "z"
+    }
+  },
+  "userRequest": {
+    "prompt": "Say exactly PIPELINE_OK",
+    "command": "ask"
+  },
+  "history": []
+}

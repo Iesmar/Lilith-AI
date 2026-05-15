@@ -1,67 +1,105 @@
 import sys
-import requests
-from config import OLLAMA_URL, MODELS
+import json
+import subprocess
+from pathlib import Path
+
 
 def main():
-    if len(sys.argv) < 2:
-        print("No input provided")
-        return
-    
-    prompt = " ".join(sys.argv[1:]).strip()
+    print("PYTHON_ENTRY", flush=True)
+    base = Path("data")
 
-    print(f"Your Question to Lilith-AI: {prompt}\n")
+    with open(base / "input.json", "r", encoding="utf-8") as f:
+        payload = json.load(f)
 
-    response = route_prompt(prompt)
+    with open(base / "history.json", "r", encoding="utf-8") as f:
+        history = json.load(f)
 
-    print("\n[Lilith-AI]\n")
-    print("\n" + "-"*50 + "\n")
-    print(response)
+    with open(base / "summary.json", "r", encoding="utf-8") as f:
+        summary = json.load(f)
 
-def call_model(model, prompt):
-    response = requests.post(
-        OLLAMA_URL,
-        json={
-            "model": model,
-            "prompt": prompt,
-            "stream": False
-        }
+    prompt = payload["userRequest"]["prompt"]
+    print("BEFORE_OLLAMA", flush=True)
+    result = subprocess.run(
+        ["ollama", "run", "qwen2.5-coder:7b", "Say exactly PIPELINE_OK"],
+        capture_output = True,
+        text = True
     )
-    return response.json()["response"]
+    print("AFTER_OLLAMA", flush=True)
+    #result = route(payload["userRequest"], history, payload["config"])
+    print(result)
+    print(result.stdout.strip())
 
 
-def route_prompt(prompt):
-    prompt_lower = prompt.lower()
+def route(user_request, history, config):
+    command = user_request.get("command", "ask")
+    prompt = user_request["prompt"]
 
-    brain_keywords = [
-        "explain", "teach", "what is", "how does", "concept"
-    ]
+    if command == "ask":
+        return handle_ask(prompt, config)
 
-    coder_keywords = [
-        "write", "code", "coding", "fix", "debug",
-        "refactor", "implement", "function", "script"
-    ]
+    if command == "continue":
+        return handle_continue(prompt, history, config)
 
-    # stronger deep reasoning triggers
-    deep_keywords = [
-        "deep", "in depth", "in-depth", "dive", "architecture",
-        "design", "system design", "compare", "analysis", "why"
-    ]
+    # ALWAYS fallback so nothing silently breaks
+    return handle_ask(prompt, config)
 
-    
-    if any(word in prompt_lower for word in deep_keywords):
-        model = MODELS["deep"]
 
-    elif any(word in prompt_lower for word in coder_keywords):
-        model = MODELS["coder"]
+def handle_ask(prompt, config):
+    plan = planner(prompt, config)
+    code = coder(plan, config)
+    review = reviewer(code, config)
 
-    elif any(word in prompt_lower for word in brain_keywords):
-        model = MODELS["brain"]
+    return f"""
+====================
+ASK PIPELINE
+====================
 
-    else:
-        model = MODELS["brain"]
+[PLAN]
+{plan}
 
-    print(f"\n[Using model: {model}]\n")
-    return call_model(model, prompt)
+[CODE]
+{code}
+
+[REVIEW]
+{review}
+"""
+
+
+def handle_continue(prompt, history, config):
+    last = history[-1]["content"] if history else ""
+    combined = last + "\n" + prompt
+
+    plan = planner(combined, config)
+    code = coder(plan, config)
+
+    return f"""
+====================
+CONTINUE PIPELINE
+====================
+
+[INPUT]
+{combined}
+
+[PLAN]
+{plan}
+
+[CODE]
+{code}
+"""
+
+
+# --- STUBS (keep simple for now) ---
+
+def planner(prompt, config):
+    return f"PLANNED({config['agents']['planner']}): {prompt}"
+
+
+def coder(plan, config):
+    return f"CODED({config['agents']['coder']}): {plan}"
+
+
+def reviewer(code, config):
+    return f"REVIEWED({config['agents']['reviewer']}): {code}"
 
 
 if __name__ == "__main__":

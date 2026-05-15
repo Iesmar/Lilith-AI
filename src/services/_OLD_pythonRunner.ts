@@ -15,13 +15,9 @@ export async function runPythonPrompt(
 		let outputData = "";
 		let errorData = "";
 
-		pythonProcess.stdout.on("data", (data) => {
-			outputData += data.toString();
-		});
+		pythonProcess.stdout.on("data", (data) => { outputData += data.toString(); });
 
-		pythonProcess.stderr.on("data", (data) => {
-			errorData += data.toString();
-		});
+		pythonProcess.stderr.on("data", (data) => {	errorData += data.toString(); });
 
 		pythonProcess.on("close", () => {
 			resolve({

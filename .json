@@ -1,0 +1,17 @@
+{
+  "projectName": "Lilith",
+  "defaultModel": "qwen2.5-coder:7b",
+  "fallbackModel": "llama3.1:8b",
+  "temperature": 0.7,
+  "maxTokens": 2048,
+  "systemPrompt": "You are Lilith, a local AI coding assistant.",
+  "agents": {
+    "planner": "qwen2.5-coder:7b",
+    "coder": "qwen2.5-coder:7b",
+    "reviewer": "llama3.1:8b"
+  },
+  "ui": {
+    "markdown": true,
+    "showThinking": false
+  }
+}
