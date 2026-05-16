@@ -1,0 +1,21 @@
+{
+  "model": "qwen2.5-coder:7b",
+  "created_at": "2026-05-15T23:16:36.904655Z",
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 7046280100,
+  "load_duration": 67944900,
+  "prompt_eval_count": 338,
+  "prompt_eval_duration": 185621200,
+  "eval_count": 573,
+  "eval_duration": 6397631600,
+  "message": {
+    "role": "assistant",
+    "content": "Certainly! There are a few issues in the code that need to be addressed:\n\n1. The `aiOutput` variable is not being updated with the output from the Python process.\n2. The `error` variable is not being populated when an error occurs.\n3. The `cwd` option should be set correctly even if there are no workspace folders.\n\nHere's the corrected version of the code:\n\n```typescript\nimport { spawn } from 'child_process';\nimport { writeFileSync, readFileSync } from 'fs';\nimport path from 'path';\nimport * as vscode from 'vscode';\n\nexport function executeLilithPrompt(payload: any): Promise<string> {\n  return new Promise((resolve, reject) => {\n    try {\n      console.log(\"[EXECUTE PAYLOAD]\", payload);\n      // 1. Write input state (single source of truth for Python)\n      const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;\n      if (!workspaceRoot) {\n        return reject(new Error('No workspace folder found'));\n      }\n      const inputPath = path.join(workspaceRoot, 'data', 'input.json');\n\n      writeFileSync(inputPath, JSON.stringify(payload, null, 2), 'utf-8');\n\n      // 2. Trigger Python process (no args needed anymore)\n      console.log(\"BEFORE PYTHON\");\n      const py = spawn('python', ['router.py'], {\n        cwd: workspaceRoot,\n        stdio: ['pipe', 'pipe', 'pipe']\n      });\n      console.log(\"AFTER PYTHON\");\n\n      let aiOutput = '';\n      let error = '';\n\n      py.stdout.on('data', (chunk) => {\n        aiOutput += chunk.toString();\n      });\n\n      py.stderr.on('data', (chunk) => {\n        error += chunk.toString();\n      });\n\n      py.on('close', (code) => {\n        if (code !== 0) {\n          reject(new Error(`Python process exited with code ${code}: ${error}`));\n        } else {\n          resolve(aiOutput);\n        }\n      });\n\n    } catch (err: any) {\n      reject(err.message || err);\n    }\n  });\n}\n```\n\n### Explanation of Changes:\n1. **Check for Workspace Folder**: Added a check to ensure there is a workspace folder before proceeding.\n2. **Update `stdio` Option**: Changed `stdio:'inherit'` to `stdio:['pipe', 'pipe', 'pipe']` to capture the output from Python.\n3. **Capture Output and Errors**: Added event listeners for `stdout` and `stderr` to capture the output and errors from the Python process.\n4. **Error Handling**: Improved error handling by capturing both the exit code and any error messages.\n\nThis should resolve the issues in your code and ensure it correctly captures and handles the output from the Python process.",
+    "thinking": null,
+    "images": null,
+    "tool_name": null,
+    "tool_calls": null
+  },
+  "logprobs": null
+}

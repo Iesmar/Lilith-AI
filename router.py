@@ -2,10 +2,11 @@ import sys
 import json
 import subprocess
 from pathlib import Path
+import ollama
+from historymanager import append_turn_to_history
 
 
 def main():
-    print("PYTHON_ENTRY", flush=True)
     base = Path("data")
 
     with open(base / "input.json", "r", encoding="utf-8") as f:
@@ -17,18 +18,43 @@ def main():
     with open(base / "summary.json", "r", encoding="utf-8") as f:
         summary = json.load(f)
 
-    prompt = payload["userRequest"]["prompt"]
-    print("BEFORE_OLLAMA", flush=True)
-    result = subprocess.run(
-        ["ollama", "run", "qwen2.5-coder:7b", "Say exactly PIPELINE_OK"],
-        capture_output = True,
-        text = True
-    )
-    print("AFTER_OLLAMA", flush=True)
-    #result = route(payload["userRequest"], history, payload["config"])
-    print(result)
-    print(result.stdout.strip())
+    prompt = prompt_builder(payload)
 
+    response = ollama.chat(
+        model = "qwen2.5-coder:7b",
+        messages = prompt
+    )
+    
+    with open("data/response.json", "w", encoding="utf-8") as f:
+        json.dump(response.model_dump(), f, indent=2, ensure_ascii=False)
+
+    history = append_turn_to_history(
+        base/"input.json", 
+        base/"response.json", 
+        base/"history.json"
+        )
+
+    print(history)
+    
+
+def prompt_builder(payload):
+    prompt = [
+        {
+            "role": "system",
+            "content": "You are a coding assistent. That should clarify code and follow the users instructions, the will be marked clearly for you in two sections USER and CODE:"
+        },
+        {
+            "role": "user",
+            "content": (
+                "\nUSER:\n"
+                + payload["userInstruction"]
+                + "\nCODE:\n"
+                + payload.get("selectedCode", "")
+
+            )
+        }
+    ]
+    return prompt
 
 def route(user_request, history, config):
     command = user_request.get("command", "ask")

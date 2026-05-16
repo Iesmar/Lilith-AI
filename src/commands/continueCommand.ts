@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 
 import { getUserInstruction } from '../services/inputService';
-import { processUserRequest } from '../orchestrator/processUserRequest';
+import { processUserRequest } from '../orchestrator/_OLD_processUserRequest';
 import type { UserRequest } from '../contracts/contracts';
 
 

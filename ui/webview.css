@@ -89,3 +89,41 @@ body {
 .ai-message {
     line-height: 1.5;
 }
+
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px;
+}
+
+.turn-block {
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.02);
+}
+
+.turn-separator {
+  font-size: 11px;
+  opacity: 0.5;
+  margin-bottom: 8px;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+.message-row {
+  margin: 6px 0;
+}
+
+.message-bubble.user {
+  background: rgba(80, 140, 255, 0.15);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.message-bubble.assistant {
+  background: rgba(120, 120, 120, 0.15);
+  padding: 8px 10px;
+  border-radius: 8px;
+}

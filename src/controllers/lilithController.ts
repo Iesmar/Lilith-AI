@@ -1,10 +1,11 @@
 import * as vscode from 'vscode';
 
-import { processUserRequest } from '../orchestrator/processUserRequest';
-import { addAssistantMessage, addUserMessage, getConversation} from '../services/sessionManager';
+
+import { addAssistantMessage} from '../services/sessionManager';
 import { uiRenderer } from '../ui/uiRenderer';
 import type { UserRequest } from '../contracts/contracts';
 import { createLilithPanel, getWebviewContent } from '../ui/webviewRenderer';
+import { executeLilithPrompt } from '../services/lilithExecutor';
 
 console.log("[CONTROLLER ENTER]", Date.now());
 console.trace("[CONTROLLER TRACE]");
@@ -20,18 +21,12 @@ export async function runLilithController(
 	console.log("[PANEL ID]", panel.viewType);
 	console.log("[PANEL INSTANCE]", panel);
 	
-	// 
-	addUserMessage(userRequest.userInstruction);
-	const historyBefore = getConversation();
 	// 2. run orchestartion/brain
-	const aiRespones = await processUserRequest(userRequest, historyBefore);
+	const aiRespones = await executeLilithPrompt(userRequest);
 	addAssistantMessage(aiRespones);
 
-	// 3. get data for webpage
-	const history = getConversation();
-
 	// 5. Wrap full webview HTML
-	const html = getWebviewContent(context, uiRenderer(history));
+	const html = getWebviewContent(context, uiRenderer());
 
 
 	// 4. update webview panel

@@ -1,14 +1,8 @@
 {
-  "config": {
-    "agents": {
-      "planner": "x",
-      "coder": "y",
-      "reviewer": "z"
-    }
-  },
-  "userRequest": {
-    "prompt": "Say exactly PIPELINE_OK",
-    "command": "ask"
-  },
-  "history": []
+  "commandType": "ask",
+  "userInstruction": "could you debug this code?",
+  "selectedCode": "import { spawn } from 'child_process';\r\nimport { writeFileSync, readFileSync } from 'fs';\r\nimport path from 'path';\r\nimport * as vscode from 'vscode';\r\n\r\n\r\nexport function executeLilithPrompt(payload: any): Promise<string> {\r\n  return new Promise((resolve, reject) => {\r\n    try {\r\n      console.log(\"[EXECUTE PAYLOAD]\", payload);\r\n      // 1. Write input state (single source of truth for Python)\r\n      const workspaceRoot = vscode.workspace.workspaceFolders?.[0].uri.fsPath;\r\n      const inputPath = path.join(workspaceRoot!, 'data', 'input.json');\r\n      \r\n      writeFileSync(inputPath, JSON.stringify(payload, null, 2), 'utf-8');\r\n\r\n      // 2. Trigger Python process (no args needed anymore)\r\n      console.log(\"BEFOR PYTHON\");\r\n      const py = spawn('python', ['router.py'], { \r\n        cwd: vscode.workspace.workspaceFolders?.[0].uri.fsPath,\r\n        stdio:'inherit' });\r\n      console.log(\"after Python\");\r\n      \r\n      let aiOutput = '';\r\n      let error = '';\r\n\r\n      py.on('close', (code) => {\r\n        if (code !== 0) {\r\n          reject(error);\r\n        } else {\r\n          resolve(aiOutput);\r\n        }\r\n      });\r\n\r\n    } catch (err: any) {\r\n      reject(err.message || err);\r\n    }\r\n  });\r\n}",
+  "metadata": {
+    "timestamp": 1778886988430
+  }
 }

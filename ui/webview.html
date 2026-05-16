@@ -10,5 +10,15 @@
 		<div class="header">:::Lilith-AI:::</div>
 		<div class="response">{{OUTPUT}}</div>
 	</div>
+	<script>
+		function scrollToBottom() {
+			const el = document.getElementById('chat-end');
+			if (el) {
+				el.scrollIntoView({ behavior: 'auto', block: 'end' });
+			}
+		}
+
+		window.addEventListener('load', scrollToBottom);
+	</script>
 </body>
 </html>
